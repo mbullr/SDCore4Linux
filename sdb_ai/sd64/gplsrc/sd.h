@@ -226,6 +226,7 @@ void sigchld_handler(int signum);
 void suspend_updates(void);
 void ReleaseLicence(USER_ENTRY * uptr);
 
+
 /* K_ERROR.C */
 void k_data_type(DESCRIPTOR * descr);
 void k_deadlock(void);
@@ -665,6 +666,17 @@ int openport(char * name);
 void closeport(int hPort);
 int readport(int hPort, char * str, int16_t bytes);
 bool writeport(int hPort, char * str, int16_t bytes);
+
+/* sdext_py.c   */
+#ifdef EMBED_PYTHON
+int sd_python_event_fd(void);
+void sd_python_event_ready(void);
+void sd_python_event_drain(void);
+void sd_python_event_clear(void);
+int sd_python_event_count(void);
+#endif
+
+
 #endif
 
 /* END-CODE */

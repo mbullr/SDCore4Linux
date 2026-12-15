@@ -156,6 +156,7 @@ void set_old_tty_modes(void);
 void set_new_tty_modes(void);
 bool negotiate_telnet_parameter(void);
 
+
 /* ======================================================================
    api_tls_dir()  -  Where the API's TLS relay keeps the server identity
 
