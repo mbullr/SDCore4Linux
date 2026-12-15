@@ -371,7 +371,7 @@
 #define SD_PyErr_LstClrEr  -12036    /* list clear failed  */
 #define SD_PyErr_List      -12037    /* failed to create list */
 #define SD_PyErr_LstCrteE  -12037    /* failed to create list */
-#defineSD_PyErr_LstExsts   -12038    /* list exists */
+#define SD_PyErr_LstExsts  -12038    /* list exists */
 #define SD_PyErr_EventInit -12040    /* Failed to initialize Python event queue */
 #define SD_PyErr_EventEmpty -12041   /* Python event queue is empty */
 #define SD_PyErr_EventFull -12042    /* Python event queue is full */

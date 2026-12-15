@@ -355,7 +355,7 @@ $define SD$PyErr.LstAppdEr -12035    ;* List append failed
 $define SD$PyErr.LstClrEr  -12036    ;* list clear failed
 $define SD$PyErr.List      -12037    ;* failed to create list
 $define SD$PyErr.LstCrteE  -12037    ;* failed to create list
-$defineSD$PyErr.LstExsts   -12038    ;* list exists
+$define SD$PyErr.LstExsts  -12038    ;* list exists
 $define SD$PyErr.EventInit -12040    ;* Failed to initialize Python event queue
 $define SD$PyErr.EventEmpty -12041   ;* Python event queue is empty
 $define SD$PyErr.EventFull -12042    ;* Python event queue is full
