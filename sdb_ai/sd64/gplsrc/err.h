@@ -31,6 +31,7 @@
  * 09 Nov 26 dm  S.186 (the owner: US spelling in everything SD prints): the texts say catalog,
  *    initialized, unrecognized.  Linux Core is the template: the Windows port follows.
  *    Regenerated with gplbld/gen_includes.py.
+ *    Dec 26 mab PyGUI mods
  * END-HISTORY
  *
  * START-DESCRIPTION:
@@ -346,26 +347,41 @@
 #define SD_PyEr_Key        -12007    /* failed to find key in dictionary */
 #define SD_PyEr_ObToStr    -12008    /* failed to convert python object to string */
 #define SD_PyErr_UniToStr  -12009    /* error encoding unicode string to Latin */
+#define SD_PyErr_UniSepIdx -12010    /* invalid unicode sep index   */
 
-#define SD_PyErr_MainMod   -12010    /* cannot import __main__ */
-#define SD_PyErr_GlobDict  -12011    /* could not get __main__ dictionary */
-#define SD_PyErr_DictExsts -12012    /* dictionary already exists */
-#define SD_PyErr_NamSpcErr -12013    /* failed to add to namespace */
-#define SD_PyErr_ObjNOF    -12014    /* requested object does not exist */
-#define SD_PyErr_DictSet   -12015    /* failed to set dictionary key / value */
-#define SD_PyErr_DictDel   -12016    /* failed to delete dictionary key / value */
-#define SD_PyErr_NotDict   -12017    /* object is not a dictionary */
-#define SD_PyErr_EnLatin   -12018    /* error encoding Latin string to unicode */
-#define SD_PyErr_NotStr    -12019    /* object is not a string */
-#define SD_PyErr_DelObj    -12020    /* failed to remove object from the namespace */
+#define SD_PyErr_MainMod   -12011    /* cannot import __main__ */
+#define SD_PyErr_GlobDict  -12012    /* could get __main__ dictionary  */
+#define SD_PyErr_ObjExsts  -12013    /* object already exists  */
+#define SD_PyErr_NamSpcErr -12014    /* Failed to add to namespace  */
+#define SD_PyErr_ObjNOF    -12015    /* requested object does not exist  */
+#define SD_PyErr_DictSet   -12016    /* failed to set dictionary key / value */
+#define SD_PyErr_DictDel   -12017    /* failed to Delete dictionary key / value */
+#define SD_PyErr_NotDict   -12018    /* Object not a dictionary  */
+#define SD_PyErr_EnLatin   -12019    /* error encoding latin string to unicode      */
+#define SD_PyErr_NotStr    -12020    /* Object not a String (unicode)  */
+#define SD_PyErr_DelObj    -12021    /* Failed to remove Object from global dictionary */
+#define SD_PyErr_ObjAttrNOF -12022   /* Failed to find attribute name in object */
 
-#define SD_PyErr_NoItems   -12030    /* object contains no items */
-#define SD_PyErr_CreStr    -12031    /* failed to create a python string object */
-#define SD_PyErr_ConCat    -12032    /* failed to concatenate python strings */
-#define SD_PyErr_LstItem   -12033    /* failed to access a list item */
-#define SD_PyErr_NotList   -12034    /* object is not a list */
+#define SD_PyErr_NoItems   -12030    /* Python Object or String List contains no items */
+#define SD_PyErr_CreStr    -12031    /* Failed to create Python Object from String   */
+#define SD_PyErr_ConCat    -12032    /* Failed to concatinate Python String Objects   */
+#define SD_PyErr_LstItem   -12033    /* Failed to access List Objects Item  */
+#define SD_PyErr_NotList   -12034    /* Object not a list  */
 #define SD_PyErr_LstAppdEr -12035    /* List append failed */
 #define SD_PyErr_LstClrEr  -12036    /* list clear failed  */
-#define SD_PyErr_LstCrteEr -12037    /* PyList_New() failed */
-#define SD_PyErr_LstExsts  -12038    /* list already exists */
+#define SD_PyErr_List      -12037    /* failed to create list */
+#define SD_PyErr_LstCrteE  -12037    /* failed to create list */
+#defineSD_PyErr_LstExsts   -12038    /* list exists */
+#define SD_PyErr_EventInit -12040    /* Failed to initialize Python event queue */
+#define SD_PyErr_EventEmpty -12041   /* Python event queue is empty */
+#define SD_PyErr_EventFull -12042    /* Python event queue is full */
+#define SD_PyErr_EventClosed -12043  /* Python event queue is closed */
+#define SD_PyErr_EventTooBig -12044  /* Python event is too large */
+#define SD_PyErr_GuiError    -12045  /* Python GUI step failed */
+#define SD_PyErr_NoFreeGui   -12046  /* could not find FreeSimpleGui module */
+#define SD_PyErr_MainScope   -12047  /* could not load Python's __main__ scope  */
+#define SD_PyErr_GuiWinNOF   -12048  /* Window not found (from object name) */ 
+#define SD_PyErr_CallMethod  -12049  /* calling objects method failed */ 
+#define SD_PyErr_KeyValCnt   -12050  /* key list and value list count mismatch */ 
+#define SD_PyErr_FuncFail    -12051  /* Python function call failed  */ 
 /* END-CODE */

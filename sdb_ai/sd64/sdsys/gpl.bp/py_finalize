@@ -23,8 +23,8 @@ $no.xref
 function py_finalize()
 $catalog !py_finalize
 
-$include keys.h
-$include err.h
+$include KEYS.H
+$include ERR.H
 
 rtnstat = SDEXT('',@FALSE,SD_PyFinal)
 return rtnstat

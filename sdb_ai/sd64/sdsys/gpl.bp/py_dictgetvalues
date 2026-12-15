@@ -37,16 +37,9 @@ $no.xref
 function py_dictgetvalues(dictname)
 $catalog !py_dictgetvalues
 
-$include keys.h
-$include err.h
+$include KEYS.H
+$include ERR.H
 *
-* Modified by Composer AI - 2026/06/10.
-* Reject empty Python object name(s) before SDPYOBJ/SDEXT call.
-if dictname = '' then
-   set.status 1
-   return ''
-end
-* --------------------
 value_list = SDPYOBJ("","",dictname,SD_PyDictValues)
 *
 return value_list

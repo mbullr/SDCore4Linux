@@ -3,6 +3,7 @@
       * Copyright (c) 2004, Ladybridge Systems, All Rights Reserved
       
       $list off
+      *    Dec 26 mab PyGUI mods
       * 14 Nov 26 dm  S.242: ACC$XFER (22), file transfer over the ssh login (off as delivered; fields 20-21 are Solo's).
       * 28 Oct 26 dm  S.88: SD_USER_HOME (112), mirrored from gplsrc/keys.h: the user's home and a trusted directory below it.
       * 28 Oct 26 dm  S.88 2.9 (D2): ACC$RECOVERY (19), whether the editors keep a recovery copy of unsaved text (off as delivered).
@@ -505,12 +506,23 @@
       $define  SD_Obj_Long         4  ;* Long (int)  python object type 
       $define  SD_Obj_Float        5  ;* Float (floating point)  python object type 
       
-      $define SD_PyInit        2000  ;* initialize the python interpreter   
-      $define SD_PyFinal       2001  ;* Finalize the python interpreter  
-      $define SD_IsPyInit      2002  ;* Is python interpreter initialized 
-      $define SD_PyRunStr      2010  ;* Take the string in qmBasic variable VAL and run in python interpreter   
-      $define SD_PyRunFile     2011  ;* Take the file and path defined in qmBasic variable VAL and run in python interpreter   
-      $define SD_PyGetAtt      2100  ;* Return the (string) value of python attribute defined in qmBasic variable VAL  
+      $define SD_PyInit          2000  ;* initialize the python interpreter   
+      $define SD_PyFinal         2001  ;* Finalize the python interpreter  
+      $define SD_IsPyInit        2002  ;* Is python interpreter initialized 
+      $define SD_PyRunStr        2010  ;* Take the string in qmBasic variable VAL and run in python interpreter   
+      $define SD_PyRunFile       2011  ;* Take the file and path defined in qmBasic variable VAL and run in python interpreter 
+      $define SD_PyCallFunction  2012 ;* call a python modules function
+      $define SD_PyCallFunctionS 2013 ;* call python function and return string to VM
+      
+      $define SD_PyGuiStep          2020  ;* Process one bounded Python GUI event step
+      $define SD_PyPoll             2021  ;* Return the next queued Python GUI event 
+      $define SD_PyGuiWinUpdate     2030  ;* update PyGui Window's Gui Objects values
+      $define SD_PyGuiWinUpdateS    2031  ;* update multi PyGui Window's Gui Object values
+      $define SD_PyGuiWinUpdValues  2032  ;* update PyGui Window's Gui Object's values 
+      $define SD_PyGuiTableSet      2033  ;* populate existing list with table data from dyn array 
+      $define SD_PyGuiTableGet      2034  ;* get (read) Gui table list data into dyn array  
+      $define SD_PyGetAtt           2100  ;* Return the (string) value of python attribute defined in qmBasic variable VAL  
+
       
       $define SD_PyDictCrte    2200  ;* Creaete new dictionary for sd 
       $define SD_PyDictClr     2201  ;* Clear  dictionary Keys and Values, (Name remains in global dictionary) for sd 
@@ -530,7 +542,8 @@
       $define SD_PyListCrte    2220  ;* create list object
       $define SD_PyListGet     2221  ;* get list items as tab separated string
       $define SD_PyListAppd    2222  ;* append object to list   
-      $define SD_PyListClr     2223  ;* clear list object     
+      $define SD_PyListClr     2223  ;* clear list object 
+      $define SD_PyListAppdS   2224  ;* append dyn array list to list object      
       
       * SYSTEM() keys for BASIC Function SYSTEM() as defined in gplsrc/op_sys.c
       $define SYS$PTR_ON        1  ;*   Printer on?

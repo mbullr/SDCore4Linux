@@ -17,6 +17,7 @@
  * Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
  * 
  * START-HISTORY:
+ *    Dec 26 mab PyGUI mods
  * 23 Nov 26 dm  --version says "SD Core for Linux Version LC2.0-0" and the syslog start-up line "SD Core for Linux command line:" (the
  *               owner, 22-23 Nov: "Fix the --version for Core, String Database is not this version", '"String Database" should appear
  *               nowhere a user could see it', then: no "64 Bit", as no 32-bit version exists, and no "(sd)").
@@ -87,6 +88,9 @@
  *
  * START-CODE
  */
+#ifdef EMBED_PYTHON 
+#include "sdext_py.h"
+#endif
 
 #include <time.h>
 #include <stdarg.h>
@@ -118,10 +122,6 @@
 
 extern char *x_option; /* -x option */
 
-/* 20240808 mab embedding python? */
-#ifdef EMBED_PYTHON
-extern void sdext_py(int key, char* Arg);
-#endif
 
 bool bind_sysseg(bool create, char *errmsg);
 void unbind_sysseg(void);
@@ -284,8 +284,7 @@ int main(int argc, char *argv[]) {
 
   /* 20240808 mab embedding python? */
   #ifdef EMBED_PYTHON
-  char py_shutdown[] = "shutdown";
-  sdext_py(SD_PyFinal, py_shutdown);   /* if python was used, shut it down */
+  sdext_py_finalize();   /* if python was used, shut it down */
   #endif
 
   clean_stop();

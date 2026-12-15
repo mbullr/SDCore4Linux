@@ -59,6 +59,7 @@
  *               while it held it); it records the signal, and log_termination_signal() writes the line from process_events().
  * 10 Nov 26 dm  S.178: keyin() waits on a pipe with poll and sees the events, so a session idle on a pipe leaves on SIGTERM.
  * 22 Nov 26 dm  S.301: log_termination_signal() writes the error log only (log_message), no longer the user's screen too.
+ *    Dec 26 mab PyGUI mods
  * END-HISTORY
  *
  * START-DESCRIPTION:
@@ -1192,7 +1193,12 @@ bool flush_outbuf() {
 }
 
 /* ====================================================================== */
-
+/* change to this routine for Cooperative scheduling model (PyGUI)        */
+/* comment out the use of select:                                         */
+/*  Avoid select() in new Linux applications unless you are maintaining   */
+/* legacy code or targeting non-POSIX environments (like older Windows    */
+/* Winsock) where poll() isn't supported.                                 */
+/*
 int sdpoll(int fd, int timeout) {
 #ifdef DO_NOT_USE_POLL
   fd_set fds;
@@ -1211,6 +1217,48 @@ int sdpoll(int fd, int timeout) {
 
   return poll(fds, 1, timeout);
 #endif
+}
+*/
+
+int sdpoll(int fd, int timeout) {
+  struct pollfd fds[2];
+  int fd_count = 1;
+  int python_index = -1;
+  int result;
+
+  fds[0].fd = fd;
+  fds[0].events = POLLIN;
+  fds[0].revents = 0;
+
+#ifdef EMBED_PYTHON
+  {
+    int python_fd = sd_python_event_fd();
+
+    if (python_fd >= 0 && python_fd != fd) {
+      python_index = fd_count++;
+      fds[python_index].fd = python_fd;
+      fds[python_index].events = POLLIN;
+      fds[python_index].revents = 0;
+    }
+  }
+#endif
+
+  result = poll(fds, fd_count, timeout);
+  if (result < 0)
+    return result;
+
+#ifdef EMBED_PYTHON
+  if (python_index >= 0 &&
+      (fds[python_index].revents & (POLLIN | POLLERR | POLLHUP))) {
+    sd_python_event_ready();
+    sd_python_event_drain();
+  }
+#endif
+
+  if (fds[0].revents & (POLLIN | POLLERR | POLLHUP))
+    return 1;
+
+  return 0;
 }
 
 /* END-CODE */

@@ -24,7 +24,7 @@
 * key_list = PY_DICTGETKEYS(dictname)
 *
 * dictname - name of python dictionary to access
-* key_list - tab separated list of dictionary keys
+* key_list - @fm separated list of dictionary keys
 *                   status() - 0 on success, error code as defined in ERR.H
 *
 * END-DESCRIPTION
@@ -37,16 +37,9 @@ $no.xref
 function py_dictgetkeys(dictname)
 $catalog !py_dictgetkeys
 
-$include keys.h
-$include err.h
+$include KEYS.H
+$include ERR.H
 *
-* Modified by Composer AI - 2026/06/10.
-* Reject empty Python object name(s) before SDPYOBJ/SDEXT call.
-if dictname = '' then
-   set.status 1
-   return ''
-end
-* --------------------
 key_list = SDPYOBJ("","",dictname,SD_PyDictKeys)
 *
 return key_list
