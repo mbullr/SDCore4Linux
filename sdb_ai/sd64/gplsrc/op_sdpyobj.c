@@ -18,6 +18,7 @@
  * Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA. 
  * 
  * START-HISTORY:
+ * rev 1.0-3 mab move #include "sdext_python_inc.h"  to first include
  * rev 0.9-2 Apr 25 mab op_sd_pyobj
  * END-HISTORY
  *
@@ -36,18 +37,11 @@
  * START-CODE
  */
 
-
+#include "sdext_python_inc.h"  /* NOTE! this file is created by the install script !!! */
 #include <linux/limits.h>
 
-
 #include "sd.h"
-#include "sdext_python_inc.h"  /* NOTE! this file is created by the install script !!! */
 #include "keys.h"
-
-/* Modified by Composer AI - 2026/06/10.
-   k_error() longjmps and never returns; redeclare noreturn for analyzer. */
-void k_error(char msg[], ...) __attribute__((noreturn));
-/* -------------------- */
 
 /* defined in sdext_py.c */
 extern int PyDictCrte(char* dictname);
@@ -64,6 +58,7 @@ extern int PyStrGet(char* strname );
 extern int PyListCrte(char* listname );
 extern int PyListGet(char* listname );
 extern int PyListAppd(char* listname, char* objname);
+extern int PyListAppdS(char* listname, char* vm_list);
 extern int PyListClr(char* listname);
 
 extern int PyObjLen(char* objname);
@@ -77,6 +72,11 @@ Private char* freeArg(char* Arg);
 
 /* ======================================================================
    op_sdpyobj()   op code for BASIC function SD_PYOBJ   
+   calling format result = SD_PYOBJ(ARG3,ARG2,ARG1,py_funcition id) 
+   where function ids are defined in keys.h 
+   Note: the intent is to not allow the user to call SD_PYOBJ directly but use the
+     functions calls define in SYSCOM/SDPYFUNC.H
+     Also notice how the ARG positions are switch via SDPYFUNC.H and the refernced GPL.BP module
  
       Stack:
         +=============================++=============================+
@@ -236,12 +236,12 @@ void op_sdpyobj() {
       e_stack++;
       break;  
 
-    /********************* list objects **********************/
+    /********************* list objects **********************/  
 
     case SD_PyListCrte:
-      /* Create new list for sd */
-      // Arg1 is name of list to create
-      myResult = PyListCrte(Arg1);
+      /* create empty list     */
+      /* Arg1 is the name of the list object */
+      myResult = PyListCrte(Arg1);    
       process.status = myResult;
       InitDescr(e_stack, INTEGER);
       (e_stack++)->data.value = (int32_t)myResult;
@@ -268,6 +268,17 @@ void op_sdpyobj() {
       InitDescr(e_stack, INTEGER);
       (e_stack++)->data.value = (int32_t)myResult;
       break;  
+
+    case SD_PyListAppdS:
+      /* Append dyn list (vm separated) object to list */
+      // Arg1 is name of list object
+      // Arg2 is name of dyn list append
+
+      myResult = PyListAppdS(Arg1, Arg2);    
+      process.status = myResult;
+      InitDescr(e_stack, INTEGER);
+      (e_stack++)->data.value = (int32_t)myResult;
+      break; 
 
     case SD_PyListClr:
       /* Clear list */
