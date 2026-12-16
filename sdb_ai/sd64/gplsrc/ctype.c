@@ -17,6 +17,7 @@
  * Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
  * 
  * START-HISTORY
+ *    Dec 26 mab PyGUI mods
  * 10 Sep 26 dm  Parity audit: CNullString() returns NULL on a failed malloc,
  *               not static storage (the Windows port's fix; UPSTREAM_FIXES 1).
  * 31 Dec 23 SD launch - prior history suppressed
@@ -177,7 +178,7 @@ char* UpperCaseString(char* s) {
    Dcount()  -  Count fields, values or subvalues                       
    copied from qmclilib.c                                              */
 
-int Dcount(char* src, char* delim_str) {
+int Dcount(const char* src, char* delim_str) {
   int32_t src_len;
   char* p;
   int32_t ct = 0;
@@ -204,7 +205,7 @@ int Dcount(char* src, char* delim_str) {
    Extract()  -  Extract field, value or subvalue                      
    copied from qmclilib.c                                              */
 
-char* Extract(char* src, int fno, int vno, int svno) {
+char* Extract(const char* src, int fno, int vno, int svno) {
   int32_t src_len;
   char* p;
   char* result;
