@@ -1,6 +1,6 @@
 /* OP_SDEXT.C
  *
- * Copyright (c)2025 The SD Developers, All Rights Reserved
+ * Copyright (c)2026 The SD Developers, All Rights Reserved
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,6 +18,7 @@
  * 
  * 
  * START-HISTORY:
+ *    Dec 26 mab  PyGUI mods
  * 28 Oct 26 dm  S.88 review of L2: (1) user_home_dir() also holds the ANCESTORS of the home to the rule (root's or the person's, not writable by group or other unless sticky);
  *               (2) op_sdext() freed the argument buffer only when IsArgMV was set, so an empty argument with IsArgMV false (SD_USER_HOME's call for the home itself) leaked one
  *               byte per call: it is freed unless SDMEArgArray[0] is it.
@@ -59,7 +60,7 @@
  * START-CODE
  */
 
-
+#include "sdext_py.h"
 #include <linux/limits.h>
 #include <sodium.h>
 
@@ -89,11 +90,6 @@ extern int kr_clear(const char* name, int* removed);
 extern int kr_list(char* out, size_t out_sz);
 #define KEYRING_LIST_MAX 2048   /* 16 keys of at most 31 + 8 + 1 characters and their marks fit in 700 */
 extern void sdext_eguid_set(int key, char* Arg); 
-
-/* 20240808 mab embedding python? */
-#ifdef EMBED_PYTHON
-extern void sdext_py(int key, char* Arg, char* Arg2, char* Arg3 );
-#endif
 
 char* SDMEArgArray[SD_MAX_ARGS];          /* create an array of pointers, for string arguments (for SDEXT call ) not sure if this is correct */
 char* NullString(void); 
@@ -501,11 +497,8 @@ void op_sdext() {
     /* 20240808 mab embedding python? */
     #ifdef EMBED_PYTHON
     case SD_PyInit:
-    case SD_PyFinal:  
-    case SD_IsPyInit: 
     case SD_PyRunStr:  
     case SD_PyRunFile: 
-    case SD_PyGetAtt :
   /* embedding Python functions*/
       /* 13 Oct 26 dm - S.63.  THE PYTHON GATE.  Python runs arbitrary code in this process (os.system,
          subprocess, open), so it is reached under the same grant as OS.EXECUTE, as the Windows port does
@@ -520,8 +513,109 @@ void op_sdext() {
         sdme_err_rsp(ER_PERM);
         break;
       }
-      sdext_py(key, SDMEArgArray[0], NULL, NULL);
+      switch (key) {
+        case SD_PyInit: 
+          sdext_SD_PyInit();
+          break;
+          
+        case SD_PyRunStr: 
+          if (argCnt != 1){
+            sdme_err_rsp(SD_EXT_ARG_CNT);     /* we need 1 args for this to work */
+          }else{
+            sdext_SD_PyRunStr(SDMEArgArray[0]);
+          }
+          break;
+       
+        case SD_PyRunFile: 
+          if (argCnt != 1){
+            sdme_err_rsp(SD_EXT_ARG_CNT);     /* we need 1 args for this to work */
+          }else{
+            sdext_SD_PyRunFile(SDMEArgArray[0]);
+          }
+          break;
+        }
+        break;
+        
+    case SD_PyFinal:  
+       sdext_SD_PyFinal();
+       break;
+       
+    case SD_IsPyInit: 
+      sdext_SD_IsPyInit();
       break;
+      
+     case SD_PyGetAtt :
+      if (argCnt != 1){
+        sdme_err_rsp(SD_EXT_ARG_CNT);     /* we need 1 args for this to work */
+      }else{
+        sdext_SD_PyGetAtt(SDMEArgArray[0]);
+      }
+      break;
+      
+    case SD_PyGuiStep:
+      sdext_SD_PyGuiStep();
+      break;
+      
+    case SD_PyPoll:
+      sdext_SD_PyPoll();
+      break;
+      
+    case SD_PyGuiWinUpdate:
+      if (argCnt != 3){
+        sdme_err_rsp(SD_EXT_ARG_CNT);     /* we need 3 args for this to work */
+      }else{
+        sdext_SD_PyGuiWinUpdate(SDMEArgArray[0], SDMEArgArray[1], SDMEArgArray[2]);
+      }
+      break;
+      
+    case SD_PyGuiWinUpdateS:
+      if (argCnt != 3){
+        sdme_err_rsp(SD_EXT_ARG_CNT);     /* we need 3 args for this to work */
+      }else{
+        sdext_SD_PyGuiWinUpdateS(SDMEArgArray[0], SDMEArgArray[1], SDMEArgArray[2]);
+      }
+      break;
+
+    case SD_PyGuiWinUpdValues:
+      if (argCnt != 3){
+        sdme_err_rsp(SD_EXT_ARG_CNT);     /* we need 3 args for this to work */
+      }else{
+        sdext_SD_PyGuiWinUpdValues(SDMEArgArray[0], SDMEArgArray[1], SDMEArgArray[2]);
+      }
+      break;
+
+    case SD_PyGuiTableSet:
+      if (argCnt != 2){
+        sdme_err_rsp(SD_EXT_ARG_CNT);     /* we need 2 args for this to work */
+      }else{
+        sdext_SD_PyGuiTableSet(SDMEArgArray[0], SDMEArgArray[1]);
+      }
+      break;  
+
+    case SD_PyGuiTableGet:
+      if (argCnt != 1){
+        sdme_err_rsp(SD_EXT_ARG_CNT);     /* we need 1 args for this to work */
+      }else{
+        sdext_SD_PyGuiTableGet(SDMEArgArray[0]);
+      }
+      break;  
+      
+    case SD_PyCallFunction:
+      if (argCnt < 2){
+        sdme_err_rsp(SD_EXT_ARG_CNT);     /* we need 2 or more args for this to work */
+      }else{
+        sdext_SD_PyCallFunction(SDMEArgArray[0], SDMEArgArray[1],SDMEArgArray[2],SDMEArgArray[3],SDMEArgArray[4],SDMEArgArray[5],SDMEArgArray[6]);
+      }
+      break;  
+
+    case SD_PyCallFunctionS:
+      if (argCnt < 1){
+        sdme_err_rsp(SD_EXT_ARG_CNT);     /* we need 1 or more args for this to work */
+      }else{
+        sdext_SD_PyCallFunctionS(SDMEArgArray[0], SDMEArgArray[1],SDMEArgArray[2],SDMEArgArray[3],SDMEArgArray[4],SDMEArgArray[5]);
+      }
+      break;  
+      
     #endif  
 
 
